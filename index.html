@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obiorah Solar | Load Calculator</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary: #f5a623; /* Solar Gold */
+            --whatsapp: #25D366;
+            --text-main: #ffffff;
+            --text-muted: #aaaaaa;
+            --border: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .calculator {
+            padding: 25px 20px;
+        }
+
+        .appliance-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .appliance-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .appliance-name {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .appliance-watts {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            background: #2a2a2a;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .quantity-control button {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 18px;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .quantity-control button:hover {
+            background: #333;
+        }
+
+        .quantity-control input {
+            width: 40px;
+            text-align: center;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: opacity 0.2s;
+        }
+
+        .calculate-btn:hover {
+            opacity: 0.9;
+        }
+
+        .results {
+            display: none;
+            padding: 20px;
+            background-color: #1a221a;
+            border-top: 1px solid var(--border);
+        }
+
+        .results.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .result-box {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .result-box h3 {
+            color: var(--whatsapp);
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .result-box p {
+            color: #ddd;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .whatsapp-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--whatsapp);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .whatsapp-btn:hover {
+            background-color: #1ebe5d;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Obiorah Solar</h1>
+        <p>Put an end to all frustrations of NEPA bills.<br>Calculate your exact solar needs instantly.</p>
+    </div>
+
+    <div class="calculator">
+        <div class="appliance-row">
+            <div class="appliance-info">
+                <span class="appliance-name">Air Conditioner (Inverter)</span>
+                <span class="appliance-watts">Est. 1200W</span>
+            </div>
+            <div class="quantity-control">
+                <button onclick="updateQty('ac', -1)">-</button>
+                <input type="number" id="qty-ac" value="0" readonly>
+                <button onclick="updateQty('ac', 1)">+</button>
+            </div>
+        </div>
+
+        <div class="appliance-row">
+            <div class="appliance-info">
+                <span class="appliance-name">Fridge / Deep Freezer</span>
+                <span class="appliance-watts">Est. 400W</span>
+            </div>
+            <div class="quantity-control">
+                <button onclick="updateQty('fridge', -1)">-</button>
+                <input type="number" id="qty-fridge" value="0" readonly>
+                <button onclick="updateQty('fridge', 1)">+</button>
+            </div>
+        </div>
+
+        <div class="appliance-row">
+            <div class="appliance-info">
+                <span class="appliance-name">Smart TV / Sound System</span>
+                <span class="appliance-watts">Est. 150W</span>
+            </div>
+            <div class="quantity-control">
+                <button onclick="updateQty('tv', -1)">-</button>
+                <input type="number" id="qty-tv" value="0" readonly>
+                <button onclick="updateQty('tv', 1)">+</button>
+            </div>
+        </div>
+
+        <div class="appliance-row">
+            <div class="appliance-info">
+                <span class="appliance-name">Fans & Lighting</span>
+                <span class="appliance-watts">Est. 100W per room</span>
+            </div>
+            <div class="quantity-control">
+                <button onclick="updateQty('fan', -1)">-</button>
+                <input type="number" id="qty-fan" value="0" readonly>
+                <button onclick="updateQty('fan', 1)">+</button>
+            </div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculateLoad()">Generate System Recommendation</button>
+    </div>
+
+    <div class="results" id="result-section">
+        <div class="result-box">
+            <h3 id="sys-size">3.5KVA Hybrid System</h3>
+            <p id="sys-desc">Recommended: 4x 450W Mono Panels + 200Ah Lithium Battery.</p>
+        </div>
+        <a href="#" id="wa-link" class="whatsapp-btn" target="_blank">Send Quote Request to WhatsApp</a>
+    </div>
+</div>
+
+<script>
+    // Watts per appliance
+    const watts = {
+        ac: 1200,
+        fridge: 400,
+        tv: 150,
+        fan: 100
+    };
+
+    function updateQty(item, change) {
+        const input = document.getElementById(`qty-${item}`);
+        let currentVal = parseInt(input.value);
+        let newVal = currentVal + change;
+        if (newVal < 0) newVal = 0;
+        input.value = newVal;
+    }
+
+    function calculateLoad() {
+        const qtyAC = parseInt(document.getElementById('qty-ac').value);
+        const qtyFridge = parseInt(document.getElementById('qty-fridge').value);
+        const qtyTV = parseInt(document.getElementById('qty-tv').value);
+        const qtyFan = parseInt(document.getElementById('qty-fan').value);
+
+        // Calculate Total Watts
+        let totalWatts = (qtyAC * watts.ac) + (qtyFridge * watts.fridge) + (qtyTV * watts.tv) + (qtyFan * watts.fan);
+        
+        // Add 20% safety margin for startup surges
+        totalWatts = totalWatts * 1.2; 
+
+        if (totalWatts === 0) {
+            alert("Please select at least one appliance to calculate your load.");
+            return;
+        }
+
+        let sysSize = "";
+        let sysDesc = "";
+
+        // Logic for System Sizing
+        if (totalWatts <= 1000) {
+            sysSize = "1.5KVA to 2.5KVA System";
+            sysDesc = "Recommended Setup: 2x 450W Panels + 1x 200Ah Tubular/Lithium Battery.";
+        } else if (totalWatts <= 3000) {
+            sysSize = "3.5KVA to 5KVA Hybrid System";
+            sysDesc = "Recommended Setup: 4x 450W to 6x 450W Panels + 24V/48V Lithium Battery Bank.";
+        } else if (totalWatts <= 6000) {
+            sysSize = "7.5KVA to 10KVA Heavy Duty System";
+            sysDesc = "Recommended Setup: 10x 450W Panels + 48V 200Ah/400Ah Lithium Battery Bank.";
+        } else {
+            sysSize = "15KVA+ Enterprise Setup";
+            sysDesc = "Requires a specialized site assessment for optimal industrial/heavy residential design.";
+        }
+
+        // Display results
+        document.getElementById('sys-size').innerText = sysSize;
+        document.getElementById('sys-desc').innerText = sysDesc;
+        document.getElementById('result-section').classList.add('active');
+
+        // ==== UPDATE HIS WHATSAPP NUMBER HERE ====
+        // Format: Country code (234) + number without the first 0. 
+        const vendorWhatsAppNumber = "+2348065005690"; 
+        
+        const message = `Hello Obiorah Solar,\n\nI just used your online Load Calculator. I need a quote for a *${sysSize}*.\n\nMy selected load includes:\n- ${qtyAC}x Air Conditioner(s)\n- ${qtyFridge}x Fridge/Freezer(s)\n- ${qtyTV}x TV(s)\n- ${qtyFan}x Fans/Lighting\n\nWhen can we discuss installation?`;
+        
+        const waUrl = `https://wa.me/${vendorWhatsAppNumber}?text=${encodeURIComponent(message)}`;
+        document.getElementById('wa-link').href = waUrl;
+    }
+</script>
+
+</body>
+</html>
